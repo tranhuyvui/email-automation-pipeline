@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Thông Báo Kết Quả Học Tập</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .header { background: #1E88E5; color: #ffffff; padding: 24px; text-align: center; }
+        .header h1 { margin: 0; font-size: 22px; font-weight: 600; }
+        .content { padding: 30px 25px; line-height: 1.6; }
+        .info-card { background: #f8fafc; border-left: 4px solid #1E88E5; padding: 15px; margin: 20px 0; border-radius: 4px; }
+        .info-row { display: flex; justify-content: space-between; margin-bottom: 8px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 6px; }
+        .info-row:last-child { border-bottom: none; margin-bottom: 0; }
+        .label { font-weight: 600; color: #475569; }
+        .value { color: #0f172a; font-weight: 500; }
+        .score-highlight { color: #1E88E5; font-size: 18px; font-weight: bold; }
+        .grade-table { width: 100%; border-collapse: collapse; margin-top: 14px; background: #ffffff; border-radius: 4px; overflow: hidden; }
+        .grade-table th { background-color: #e2e8f0; color: #334155; font-weight: 600; padding: 10px 12px; text-align: left; font-size: 14px; }
+        .grade-table td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; font-size: 14px; color: #1e293b; }
+        .grade-table tr:last-child td { border-bottom: none; }
+        .footer { background: #f1f5f9; padding: 16px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>THÔNG BÁO KẾT QUẢ HỌC TẬP</h1>
+        </div>
+        <div class="content">
+            {% if intro_text %}
+            <div style="margin-bottom: 18px; line-height: 1.6;">{{ intro_text|safe }}</div>
+            {% else %}
+            <p>Xin chào <strong>{{ name }}</strong>,</p>
+            {% if courses and courses|length > 1 %}
+            <p>Bộ môn thông báo kết quả đánh giá quá trình học tập của bạn cho các học phần môn học như sau:</p>
+            {% else %}
+            <p>Bộ môn thông báo kết quả đánh giá quá trình học tập của bạn cho học phần <strong>{{ subject }}</strong> như sau:</p>
+            {% endif %}
+            {% endif %}
+            
+            <div class="info-card">
+                <div class="info-row">
+                    <span class="label">Mã sinh viên:</span>
+                    <span class="value">{{ student_id }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Lớp sinh hoạt:</span>
+                    <span class="value">{{ class }}</span>
+                </div>
+                {% if courses and courses|length > 1 %}
+                <div style="margin-top: 12px;">
+                    <span class="label">Danh sách môn học & điểm số:</span>
+                    <table class="grade-table">
+                        <thead>
+                            <tr>
+                                <th>Môn học</th>
+                                <th style="text-align: center;">Điểm</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in courses %}
+                            <tr>
+                                <td><strong>{{ c.subject }}</strong></td>
+                                <td style="text-align: center;"><span class="score-highlight">{{ c.score }}</span></td>
+                                <td><strong>{{ c.status }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="info-row">
+                    <span class="label">Môn học:</span>
+                    <span class="value">{{ subject }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Điểm tổng kết:</span>
+                    <span class="value score-highlight">{{ score }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Xếp loại / Trạng thái:</span>
+                    <span class="value"><strong>{{ status }}</strong></span>
+                </div>
+                {% endif %}
+            </div>
+
+            <p>Mọi thắc mắc về điểm số hoặc đề nghị phúc khảo, vui lòng liên hệ giảng viên phụ trách trước ngày 20 hàng tháng.</p>
+            <p>Chúc bạn tiếp tục duy trì tinh thần học tập tốt trong các học phần tiếp theo!</p>
+            {% if additional_note %}
+            <div style="background-color: #fff8e1; border-left: 4px solid #ffa000; padding: 12px 16px; margin: 18px 0; border-radius: 4px; font-size: 14px; color: #5d4037;">
+                <strong>Ghi chú thêm:</strong>
+                <p style="margin: 6px 0 0 0; white-space: pre-line;">{{ additional_note }}</p>
+            </div>
+            {% endif %}
+            <p>Trân trọng,<br><strong>Ban Đào tạo & Khảo thí</strong></p>
+        </div>
+        <div class="footer">
+            <p>Email này được gửi tự động từ Hệ thống Quản lý Email Học vụ. Vui lòng không trả lời trực tiếp email này.</p>
+        </div>
+    </div>
+</body>
+</html>

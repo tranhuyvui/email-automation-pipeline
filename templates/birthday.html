@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Chúc Mừng Sinh Nhật</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #fdf6f9; margin: 0; padding: 20px; color: #2d3748; }
+        .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 16px rgba(233, 30, 99, 0.12); }
+        .header { background: linear-gradient(135deg, #E91E63 0%, #9C27B0 100%); color: #ffffff; padding: 36px 24px; text-align: center; }
+        .header .cake-icon { font-size: 42px; margin-bottom: 8px; }
+        .header h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+        .header p { margin: 8px 0 0 0; font-size: 15px; opacity: 0.95; font-weight: 500; }
+        .content { padding: 32px 28px; line-height: 1.7; font-size: 15px; }
+        .greeting { font-size: 17px; margin-bottom: 16px; color: #1a202c; }
+        .wishes-card { background: #fff5f8; border-left: 4px solid #E91E63; border-radius: 6px; padding: 18px 20px; margin: 20px 0; }
+        .wishes-card p { margin: 0 0 10px 0; }
+        .wishes-card p:last-child { margin-bottom: 0; }
+        .dob-badge { display: inline-block; background-color: #fce4ec; color: #c2185b; padding: 4px 12px; border-radius: 20px; font-weight: 600; font-size: 13px; margin: 8px 0 16px 0; }
+        .note-box { background-color: #f3e5f5; border-left: 4px solid #9C27B0; padding: 14px 18px; margin: 20px 0; border-radius: 4px; font-size: 14px; color: #4a148c; }
+        .footer { background: #faf5f8; padding: 18px; text-align: center; font-size: 12px; color: #718096; border-top: 1px solid #f1e6ed; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="cake-icon">🎂 🎈 🎉</div>
+            <h1>CHÚC MỪNG SINH NHẬT</h1>
+            <p>Happy Birthday • Tuổi Mới Rực Rỡ & Thành Công</p>
+        </div>
+        <div class="content">
+            <p class="greeting">Thân gửi <strong>{{ name if (name and name|trim) else 'bạn' }}</strong>,</p>
+
+            {% if dob %}
+            <div>
+                <span class="dob-badge">📅 Ngày sinh: {{ dob }}</span>
+            </div>
+            {% endif %}
+
+            {% if intro_text %}
+            <div class="wishes-card" style="line-height: 1.7;">
+                {{ intro_text|safe }}
+            </div>
+            {% else %}
+            <p>Nhân ngày sinh nhật của bạn, toàn thể đội ngũ xin gửi tới bạn những lời chúc tốt đẹp, ấm áp và chân thành nhất!</p>
+            
+            <div class="wishes-card">
+                <p>🎂 <strong>Tuổi mới dồi dào sức khỏe, ngập tràn niềm vui và hạnh phúc viên mãn.</strong></p>
+                <p>🌟 <strong>Công việc hanh thông, luôn giữ vững ngọn lửa đam mê và gặt hái thêm nhiều thành công rực rỡ.</strong></p>
+                <p>🎁 <strong>Mọi ước mơ, dự định trong tuổi mới đều sẽ sớm trở thành hiện thực.</strong></p>
+            </div>
+
+            <p>Cảm ơn bạn đã luôn là một phần tuyệt vời của tập thể. Chúc bạn có một ngày sinh nhật thật ý nghĩa, trọn vẹn và đáng nhớ bên gia đình, bạn bè và những người thân yêu!</p>
+            {% endif %}
+
+            {% if additional_note %}
+            <div class="note-box">
+                <strong>Lời nhắn gửi:</strong>
+                <p style="margin: 6px 0 0 0; white-space: pre-line;">{{ additional_note }}</p>
+            </div>
+            {% endif %}
+
+            <p style="margin-top: 25px;">Trân trọng chúc mừng,<br><strong>Ban Giám đốc & Toàn thể Đội ngũ</strong></p>
+        </div>
+        <div class="footer">
+            <p>Email này được gửi tự động từ Hệ thống Quản lý Email. Vui lòng không trả lời trực tiếp email này.</p>
+        </div>
+    </div>
+</body>
+</html>

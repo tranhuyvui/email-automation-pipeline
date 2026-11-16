@@ -1,0 +1,18 @@
+Xin chào {{ name if (name and name|trim) else 'bạn' }},
+
+{% if intro_text_plain %}{{ intro_text_plain }}
+{% else %}Nhân dịp năm mới, xin gửi đến bạn cùng gia đình những lời chúc tốt đẹp và chân thành nhất!
+
+- Sức khỏe dồi dào, an khang thịnh vượng.
+- Vạn sự như ý, công việc hanh thông, gặt hái nhiều thành công mới.
+- Mỗi ngày đều tràn ngập niềm vui, tiếng cười và hạnh phúc.
+
+Cảm ơn bạn đã luôn đồng hành và gắn bó trong suốt thời gian qua. Chúc bạn có một kỳ nghỉ tết thật ấm áp, bình an và tràn đầy năng lượng bên những người thân yêu.{% endif %}
+
+{% if additional_note %}
+Lời nhắn gửi:
+{{ additional_note }}
+
+{% endif %}
+Trân trọng,
+Ban Quản lý & Đội ngũ Phụ trách

@@ -1,0 +1,21 @@
+BÁO CÁO CÔNG VIỆC ĐỊNH KỲ
+=============================================
+{% if intro_text_plain %}{{ intro_text_plain }}
+{% else %}Kính gửi: {{ name }}{% if department %} - Bộ phận: {{ department }}{% endif %},
+
+Hệ thống xin gửi tới Anh/Chị thông tin báo cáo định kỳ:{% endif %}
+
+{% if report_period %}- Kỳ báo cáo: {{ report_period }}{% endif %}
+{% if department %}- Phòng ban: {{ department }}{% endif %}
+{% if kpi_progress %}- Tiến độ KPI: {{ kpi_progress }}{% endif %}
+{% if metrics %}- Chỉ số đạt được: {{ metrics }}{% endif %}
+{% if status %}- Đánh giá / Trạng thái: {{ status }}{% endif %}
+
+{% if additional_note %}
+Chỉ đạo & Ghi chú:
+{{ additional_note }}
+{% endif %}
+
+Vui lòng rà soát và phản hồi nếu cần phối hợp thêm.
+---------------------------------------------
+Ban Quản lý Dự án & Vận hành (Hệ thống email tự động)

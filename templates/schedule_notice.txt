@@ -1,0 +1,21 @@
+THÔNG BÁO LỊCH HỌC
+=============================================
+{% if intro_text_plain %}{{ intro_text_plain }}
+{% else %}Kính gửi: {{ name }}{% if student_id %} (MSSV: {{ student_id }}){% endif %},
+
+Nhà trường xin gửi tới bạn thông tin lịch học chi tiết như sau:{% endif %}
+
+{% if subject %}- Môn học: {{ subject }}{% endif %}
+{% if class %}- Lớp: {{ class }}{% endif %}
+{% if schedule_time %}- Thời gian: {{ schedule_time }}{% endif %}
+{% if room %}- Phòng học: {{ room }}{% endif %}
+{% if teacher %}- Giảng viên: {{ teacher }}{% endif %}
+
+{% if additional_note %}
+Lưu ý từ nhà trường:
+{{ additional_note }}
+{% endif %}
+
+Vui lòng có mặt đúng giờ và chuẩn bị đầy đủ bài vở. Chúc bạn học tập tốt!
+---------------------------------------------
+Hệ thống Quản lý Đào tạo (Email tự động)

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Chúc Mừng Năm Mới</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f8; margin: 0; padding: 20px; color: #2d3748; }
+        .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 12px rgba(30, 136, 229, 0.1); }
+        .header { background: linear-gradient(135deg, #1E88E5 0%, #1565C0 100%); color: #ffffff; padding: 32px 24px; text-align: center; }
+        .header h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: 0.5px; }
+        .header p { margin: 8px 0 0 0; font-size: 14px; opacity: 0.95; }
+        .content { padding: 32px 28px; line-height: 1.7; font-size: 15px; }
+        .greeting { font-size: 16px; margin-bottom: 16px; color: #1a202c; }
+        .wishes-card { background: #f8fafc; border-left: 4px solid #1E88E5; border-radius: 6px; padding: 18px 20px; margin: 22px 0; }
+        .wishes-card p { margin: 0 0 10px 0; }
+        .wishes-card p:last-child { margin-bottom: 0; }
+        .note-box { background-color: #f0f7ff; border-left: 4px solid #1E88E5; padding: 14px 18px; margin: 20px 0; border-radius: 4px; font-size: 14px; color: #0d47a1; }
+        .footer { background: #f8fafc; padding: 18px; text-align: center; font-size: 12px; color: #718096; border-top: 1px solid #e2e8f0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>CHÚC MỪNG NĂM MỚI</h1>
+            <p>An Khang Thịnh Vượng • Vạn Sự Như Ý</p>
+        </div>
+        <div class="content">
+            <p class="greeting">Xin chào <strong>{{ name if (name and name|trim) else 'bạn' }}</strong>,</p>
+            
+            {% if intro_text %}
+            <div class="wishes-card" style="line-height: 1.7;">
+                {{ intro_text|safe }}
+            </div>
+            {% else %}
+            <p>Nhân dịp năm mới, xin gửi đến bạn cùng gia đình những lời chúc tốt đẹp và chân thành nhất!</p>
+            
+            <div class="wishes-card">
+                <p>✨ <strong>Sức khỏe dồi dào, an khang thịnh vượng.</strong></p>
+                <p>🌟 <strong>Vạn sự như ý, công việc hanh thông, gặt hái nhiều thành công mới.</strong></p>
+                <p>🎉 <strong>Mỗi ngày đều tràn ngập niềm vui, tiếng cười và hạnh phúc.</strong></p>
+            </div>
+
+            <p>Cảm ơn bạn đã luôn đồng hành và gắn bó trong suốt thời gian qua. Chúc bạn có một kỳ nghỉ tết thật ấm áp, bình an và tràn đầy năng lượng bên những người thân yêu.</p>
+            {% endif %}
+
+            {% if additional_note %}
+            <div class="note-box">
+                <strong>Lời nhắn gửi:</strong>
+                <p style="margin: 6px 0 0 0; white-space: pre-line;">{{ additional_note }}</p>
+            </div>
+            {% endif %}
+
+            <p style="margin-top: 25px;">Trân trọng,<br><strong>Ban Quản lý & Đội ngũ Phụ trách</strong></p>
+        </div>
+        <div class="footer">
+            <p>Email này được gửi tự động từ Hệ thống Quản lý Email. Vui lòng không trả lời trực tiếp email này.</p>
+        </div>
+    </div>
+</body>
+</html>

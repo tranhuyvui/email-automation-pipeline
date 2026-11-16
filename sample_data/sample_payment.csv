@@ -1,0 +1,3 @@
+﻿name,email,invoice_id,service_name,amount,due_date,account_info,status
+Nguyễn Văn An,nguyenvanan.k23@yopmail.com,INV-2026-1101,Học phí Học kỳ 1 (2026-2027),"6,500,000 VNĐ",30/11/2026,Vietcombank 0123456789 - CTK: TRUONG DH,Chưa thanh toán
+Trần Thị Bích,tranbich.k23@yopmail.com,INV-2026-1102,Học phí Học kỳ 1 (2026-2027),"6,500,000 VNĐ",30/11/2026,Vietcombank 0123456789 - CTK: TRUONG DH,Chưa thanh toán

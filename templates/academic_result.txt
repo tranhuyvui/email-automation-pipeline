@@ -1,0 +1,25 @@
+{% if intro_text_plain %}{{ intro_text_plain }}
+{% else %}Xin chào {{ name }},
+
+{% if courses and courses|length > 1 %}Bộ môn thông báo kết quả đánh giá quá trình học tập của bạn cho các học phần môn học như sau:{% else %}Bộ môn thông báo kết quả đánh giá quá trình học tập của bạn cho học phần {{ subject }} như sau:{% endif %}{% endif %}
+
+Mã sinh viên: {{ student_id }}
+Lớp: {{ class }}
+{% if courses and courses|length > 1 %}
+Danh sách môn học:
+{% for c in courses %}- {{ c.subject }}: {{ c.score }} ({{ c.status }})
+{% endfor %}
+{% else %}Môn học: {{ subject }}
+Điểm của bạn: {{ score }}
+Kết quả: {{ status }}
+{% endif %}
+
+Mọi thắc mắc về điểm số, vui lòng liên hệ văn phòng khoa trước ngày 20 hàng tháng.
+
+{% if additional_note %}
+Ghi chú thêm:
+{{ additional_note }}
+
+{% endif %}
+Trân trọng,
+Ban Đào tạo & Khảo thí

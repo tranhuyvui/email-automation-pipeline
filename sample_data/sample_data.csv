@@ -1,0 +1,20 @@
+﻿student_id,name,email,class,subject,score,status
+SV001,Nguyễn Văn An,nguyenvanan.k23@yopmail.com,K23A,Lập trình Python,9.5,Xuất sắc
+SV002,Trần Thị Bích,tranbich.k23@yopmail.com,K23A,Lập trình Python,7.5,Khá
+SV003,Lê Hoàng Cường,lehoangcuong@yopmail.com,K23B,Lập trình Python,8.0,Giỏi
+SV004,Phạm Minh Đức,minhduc.k23_yopmail.com,K23B,Lập trình Python,4.0,Không đạt
+SV005,Hoàng Thị Em,hoangem.k23@yopmail.com,K23A,Lập trình Python,4.5,Không đạt
+SV006,Vũ Văn Giang,,K23C,Lập trình Python,6.0,Trung bình
+SV007,Đặng Thu Hương,thuhuong.k23@yopmail.com,K23C,Lập trình Python,8.8,Giỏi
+SV008,Bùi Quốc Khánh,khanhbq.k23@yopmail.com,K23A,Lập trình Python,3.5,Không đạt
+SV009,Đỗ Mỹ Linh,mylinh.k23@yopmail,K23B,Lập trình Python,9.0,Xuất sắc
+SV010,Ngô Gia Nam,ngogianam@yopmail.com,K23A,Lập trình Python,7.0,Khá
+SV011,Nguyễn Văn An (Trùng),nguyenvanan.k23@yopmail.com,K23A,Lập trình Python,9.5,Xuất sắc
+SV012,Dương Bảo Oanh,bao_oanh.k23@yopmail.com,K23C,Lập trình Python,8.2,Giỏi
+SV013,Phan Hữu Phúc,phuchuu.k23@yopmail.com,K23B,Lập trình Python,,
+SV014,Lý Thanh Quỳnh,thanhquynh@yopmail.com,K23B,Lập trình Python,6.8,Trung bình khá
+SV015,Tạ Trọng Sang,sang.tatrong@yopmail.com,K23C,Lập trình Python,5.5,Trung bình
+SV016,Ngô Gia Nam (Học lại),ngogianam@yopmail.com,K23B,Lập trình Python,7.0,Khá
+SV017,Đoàn Uyên Trang,uyentrang.doan@yopmail.com,K23A,Lập trình Python,9.2,Xuất sắc
+SV018,Mai Xuân Vĩnh,xuanvinh.mai@yopmail.com,K23C,Lập trình Python,8.5,Giỏi
+SV019,Hà Trúc Yên,truyen.ha@yopmail.com,K23B,Lập trình Python,7.8,Khá

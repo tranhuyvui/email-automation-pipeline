@@ -1,0 +1,14 @@
+{% if intro_text_plain %}{{ intro_text_plain }}
+{% else %}Kính gửi: {{ name if name else 'Quý Anh/Chị' }},{% endif %}
+
+{% if message_body_plain %}{{ message_body_plain }}
+{% endif %}
+
+{% if additional_note %}
+Ghi chú thêm:
+{{ additional_note }}
+
+{% endif %}
+{% if sign_off_plain %}{{ sign_off_plain }}
+{% else %}Trân trọng thông báo,
+Ban Quản Trị{% endif %}

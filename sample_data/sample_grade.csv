@@ -1,0 +1,5 @@
+﻿student_id,name,email,class,subject,score,status
+SV001,Nguyễn Văn An,nguyenvanan.k23@yopmail.com,K23A,Lập trình Python,9.5,Xuất sắc
+SV001,Nguyễn Văn An,nguyenvanan.k23@yopmail.com,K23A,Cơ sở dữ liệu,8.5,Giỏi
+SV002,Trần Thị Bích,tranbich.k23@yopmail.com,K23A,Lập trình Python,7.5,Khá
+SV003,Lê Hoàng Cường,lehoangcuong@yopmail.com,K23B,Lập trình Python,8.0,Giỏi

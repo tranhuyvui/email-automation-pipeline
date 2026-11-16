@@ -1,0 +1,32 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Cài đặt môi trường ảo
+venv/
+.venv/
+env/
+
+# Biến môi trường bảo mật
+.env
+
+# Dữ liệu tạm thời và cơ sở dữ liệu
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+uploads/*
+attachments/*
+logs/*
+!uploads/.gitkeep
+!attachments/.gitkeep
+!logs/.gitkeep
+
+# Streamlit
+.streamlit/secrets.toml
+.agents/
+.claude/
+
+# IDE
+.vscode/
+.idea/

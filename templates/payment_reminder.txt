@@ -1,0 +1,22 @@
+THÔNG BÁO HẠN THANH TOÁN
+=============================================
+{% if intro_text_plain %}{{ intro_text_plain }}
+{% else %}Kính gửi Quý khách: {{ name }},
+
+Hệ thống xin thông báo thông tin khoản thanh toán đến hạn:{% endif %}
+
+{% if invoice_id %}- Mã hóa đơn / HĐ: {{ invoice_id }}{% endif %}
+{% if service_name %}- Dịch vụ / Khoản phí: {{ service_name }}{% endif %}
+{% if amount %}- Số tiền cần thanh toán: {{ amount }}{% endif %}
+{% if due_date %}- Hạn chót thanh toán: {{ due_date }}{% endif %}
+{% if account_info %}- Thông tin nhận: {{ account_info }}{% endif %}
+{% if status %}- Trạng thái: {{ status }}{% endif %}
+
+{% if additional_note %}
+Lưu ý từ bộ phận Tài chính - Kế toán:
+{{ additional_note }}
+{% endif %}
+
+Quý khách vui lòng hoàn tất thanh toán trước hạn. Nếu đã thanh toán, xin vui lòng bỏ qua thư này.
+---------------------------------------------
+Phòng Tài chính - Kế toán (Hệ thống email tự động)

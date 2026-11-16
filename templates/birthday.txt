@@ -1,0 +1,29 @@
+*** CHÚC MỪNG SINH NHẬT ***
+Happy Birthday • Tuổi Mới Rực Rỡ & Thành Công
+
+Thân gửi {{ name if (name and name|trim) else 'bạn' }},
+{% if dob %}
+Ngày sinh: {{ dob }}
+{% endif %}
+
+{% if intro_text_plain %}
+{{ intro_text_plain }}
+{% else %}
+Nhân ngày sinh nhật của bạn, toàn thể đội ngũ xin gửi tới bạn những lời chúc tốt đẹp, ấm áp và chân thành nhất!
+
+- Tuổi mới dồi dào sức khỏe, ngập tràn niềm vui và hạnh phúc viên mãn.
+- Công việc hanh thông, luôn giữ vững ngọn lửa đam mê và gặt hái thêm nhiều thành công rực rỡ.
+- Mọi ước mơ, dự định trong tuổi mới đều sẽ sớm trở thành hiện thực.
+
+Cảm ơn bạn đã luôn là một phần tuyệt vời của tập thể. Chúc bạn có một ngày sinh nhật thật ý nghĩa, trọn vẹn và đáng nhớ bên gia đình, bạn bè và những người thân yêu!
+{% endif %}
+
+{% if additional_note_plain %}
+Lời nhắn gửi:
+{{ additional_note_plain }}
+{% endif %}
+
+Trân trọng chúc mừng,
+Ban Giám đốc & Toàn thể Đội ngũ
+--------------------------------------------------
+Email này được gửi tự động từ Hệ thống Quản lý Email.
