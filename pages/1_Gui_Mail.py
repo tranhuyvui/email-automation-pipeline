@@ -37,7 +37,9 @@ from modules.data_handler import (
     detect_email_column,
     guess_column_mapping,
     apply_column_mapping,
+    export_dataframe_to_bytes,
 )
+from modules.recipient_filter import apply_single_condition
 from modules.email_validator import EmailValidator
 from modules.email_template import (
     EmailTemplateManager,
@@ -299,19 +301,14 @@ def render_recipient_upload_section(
         else:
             raw_df = st.session_state.get(df_key)
     elif st.session_state.get(df_key) is not None:
-        # Nếu trước đó từng có file được upload mà giờ uploaded_file là None (người dùng vừa bấm dấu x gỡ file)
-        if last_sig is not None:
-            reset_pipeline_data(storage_prefix)
-            st.rerun()
-        else:
-            raw_df = st.session_state[df_key]
-            c_info, c_clear = st.columns([5, 1])
-            with c_info:
-                st.info(f"Đang sử dụng dữ liệu từ file: **{st.session_state.get(name_key, '')}**")
-            with c_clear:
-                if st.button("Xóa file", key=f"{storage_prefix}_clear_uploaded_file"):
-                    reset_pipeline_data(storage_prefix)
-                    st.rerun()
+        raw_df = st.session_state[df_key]
+        c_info, c_clear = st.columns([5, 1])
+        with c_info:
+            st.info(f"Đang sử dụng dữ liệu từ file: **{st.session_state.get(name_key, '')}**")
+        with c_clear:
+            if st.button("Xóa file", key=f"{storage_prefix}_clear_uploaded_file"):
+                reset_pipeline_data(storage_prefix)
+                st.rerun()
     else:
         st.caption(initial_caption)
 
@@ -375,12 +372,68 @@ def render_recipient_upload_section(
 
             if skipped_count > 0:
                 with st.expander(f"Xem {skipped_count} dòng bị bỏ qua", expanded=False):
-                    st.dataframe(pd.DataFrame(skipped_rows), hide_index=True, use_container_width=True)
+                    skipped_df = pd.DataFrame(skipped_rows)
+                    st.dataframe(skipped_df, hide_index=True, use_container_width=True)
+                    st.download_button(
+                        "📥 Tải báo cáo dòng lỗi (.xlsx)",
+                        data=export_dataframe_to_bytes(skipped_df, "xlsx"),
+                        file_name="bao_cao_loi_email.xlsx",
+                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        key=f"{storage_prefix}_dl_skipped_valid",
+                    )
 
             active_cols = [c for c in display_columns if c in valid_df.columns]
             rename_dict = {c: FRIENDLY_NAMES.get(c, c) for c in active_cols}
 
             selected_df = valid_df.copy()
+
+            with st.expander("🔍 Bộ lọc đối tượng (tùy chọn)", expanded=False):
+                filter_count = st.number_input(
+                    "Số điều kiện lọc (AND)",
+                    min_value=0,
+                    max_value=5,
+                    value=0,
+                    step=1,
+                    key=f"{storage_prefix}_filter_count",
+                )
+                filter_ops = [
+                    "bằng (==)",
+                    "khác (!=)",
+                    ">",
+                    ">=",
+                    "<",
+                    "<=",
+                    "chứa (contains)",
+                    "không chứa (not contains)",
+                ]
+                filter_cols = list(selected_df.columns)
+                applied_filters = 0
+                for f_idx in range(int(filter_count)):
+                    fc1, fc2, fc3 = st.columns([2, 2, 2])
+                    with fc1:
+                        f_col = st.selectbox(
+                            f"Cột #{f_idx + 1}",
+                            options=filter_cols,
+                            format_func=lambda c: FRIENDLY_NAMES.get(c, c),
+                            key=f"{storage_prefix}_fcol_{f_idx}",
+                        )
+                    with fc2:
+                        f_op = st.selectbox(
+                            f"Toán tử #{f_idx + 1}",
+                            options=filter_ops,
+                            key=f"{storage_prefix}_fop_{f_idx}",
+                        )
+                    with fc3:
+                        f_val = st.text_input(
+                            f"Giá trị #{f_idx + 1}",
+                            key=f"{storage_prefix}_fval_{f_idx}",
+                            placeholder="Nhập giá trị cần lọc...",
+                        )
+                    if f_val.strip() != "":
+                        selected_df = apply_single_condition(selected_df, f_col, f_op, f_val)
+                        applied_filters += 1
+                if applied_filters > 0:
+                    st.caption(f"Sau khi lọc ({applied_filters} điều kiện): còn **{len(selected_df)}/{valid_count}** dòng.")
 
             if storage_prefix == "birthday":
                 if "dob" in valid_df.columns:
@@ -413,6 +466,14 @@ def render_recipient_upload_section(
                     use_container_width=True,
                     height=300,
                 )
+                if not display_df.empty:
+                    st.download_button(
+                        "📥 Tải danh sách đã làm sạch (.xlsx)",
+                        data=export_dataframe_to_bytes(display_df, "xlsx"),
+                        file_name="danh_sach_nguoi_nhan_sach.xlsx",
+                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        key=f"{storage_prefix}_dl_clean_data",
+                    )
 
             if len(selected_df) > 0:
                 has_valid_data = True
@@ -421,7 +482,15 @@ def render_recipient_upload_section(
             st.error(f"Không có email hợp lệ nào trong file (đã đọc {total_count} dòng, tất cả đều bị bỏ qua).")
             if skipped_count > 0:
                 with st.expander(f"Xem {skipped_count} dòng bị bỏ qua", expanded=True):
-                    st.dataframe(pd.DataFrame(skipped_rows), hide_index=True, use_container_width=True)
+                    skipped_df = pd.DataFrame(skipped_rows)
+                    st.dataframe(skipped_df, hide_index=True, use_container_width=True)
+                    st.download_button(
+                        "📥 Tải báo cáo dòng lỗi (.xlsx)",
+                        data=export_dataframe_to_bytes(skipped_df, "xlsx"),
+                        file_name="bao_cao_loi_email.xlsx",
+                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        key=f"{storage_prefix}_dl_skipped_all",
+                    )
             has_valid_data = False
 
     return selected_df, column_mapping, has_valid_data
@@ -844,29 +913,50 @@ def render_send_section(
                     else:
                         st.error("Không thể lưu lịch hẹn giờ. Vui lòng thử lại!")
     else:
+        cd_active_key = f"{storage_prefix}_countdown_active"
+        cd_deadline_key = f"{storage_prefix}_countdown_deadline"
+        cd_cancelled_key = f"{storage_prefix}_just_cancelled"
+        exec_now_key = f"{storage_prefix}_execute_now"
+
+        # Reset cờ đang gửi ở đầu mỗi lần render để tránh kẹt nút nếu phiên trước bị ngắt
+        st.session_state["is_sending_active"] = False
+
+        should_execute_send = st.session_state.pop(exec_now_key, False)
+        is_counting_down = st.session_state.get(cd_active_key, False) and (not should_execute_send)
+        remaining = (st.session_state.get(cd_deadline_key, 0.0) - time.time()) if is_counting_down else 0.0
+        stop_label = f"Dừng ({max(1, int(remaining) + 1)}s)" if (is_counting_down and remaining > 0) else "Dừng"
+
         col_send, col_stop = st.columns([4, 1])
         with col_send:
             send_btn_ph = st.empty()
             btn_send = send_btn_ph.button(
-                f"Gửi {len(recipients_list)} thư ngay",
-                type="primary",
-                disabled=(not can_send_base) or st.session_state.get("is_sending_active", False),
+                "⏳ Đang xử lý gửi thư..." if should_execute_send else f"Gửi {len(recipients_list)} thư ngay",
+                type="primary" if not is_counting_down else "secondary",
+                disabled=(not can_send_base) or is_counting_down or should_execute_send,
                 use_container_width=True,
                 key=f"{storage_prefix}_btn_send",
             )
         with col_stop:
             btn_stop = st.button(
-                "Dừng",
-                disabled=not st.session_state.get("is_sending_active", False),
+                stop_label,
+                type="primary" if is_counting_down else "secondary",
+                disabled=not is_counting_down,
                 use_container_width=True,
                 key=f"{storage_prefix}_btn_stop",
             )
-            if btn_stop:
-                st.session_state["stop_sending_flag"] = True
+
+        if st.session_state.pop(cd_cancelled_key, False):
+            st.warning("🛑 Đã hủy gửi chiến dịch! Chưa có email nào được gửi đi. Bạn có thể bấm Gửi lại bất cứ lúc nào.")
+
+        if btn_stop and is_counting_down:
+            st.session_state[cd_active_key] = False
+            st.session_state.pop(cd_deadline_key, None)
+            st.session_state[cd_cancelled_key] = True
+            st.rerun()
 
         if btn_send:
             send_btn_ph.button(
-                "⏳ Đang xử lý gửi thư...",
+                "⏳ Đang kiểm tra kết nối...",
                 disabled=True,
                 use_container_width=True,
                 key=f"{storage_prefix}_btn_send_active",
@@ -876,82 +966,97 @@ def render_send_section(
             if not conn_ok:
                 st.error(conn_err)
             else:
-                st.session_state["stop_sending_flag"] = False
-                st.session_state["is_sending_active"] = True
+                st.session_state[cd_active_key] = True
+                st.session_state[cd_deadline_key] = time.time() + 5.0
+                st.rerun()
 
-                progress_bar = st.progress(0.0)
-                status_label = st.empty()
-                status_label.info(f"🚀 Bắt đầu gửi {len(recipients_list)} thư...")
-                live_log = st.empty()
-                logs_accum = []
+        if is_counting_down:
+            if remaining > 0:
+                time.sleep(0.5)
+                st.rerun()
+            else:
+                st.session_state[cd_active_key] = False
+                st.session_state.pop(cd_deadline_key, None)
+                st.session_state[exec_now_key] = True
+                st.rerun()
 
-                def progress_callback(cur, tot, target, status_str):
-                    if tot > 0:
-                        progress_bar.progress(cur / tot)
+        if should_execute_send:
+            st.session_state["stop_sending_flag"] = False
+            st.session_state["is_sending_active"] = True
 
-                    if "Thành công" in status_str:
-                        short_status = "Đã gửi"
-                    elif "Bỏ qua" in status_str:
-                        short_status = "Bỏ qua"
-                    elif "Thất bại" in status_str or "Lỗi" in status_str:
-                        short_status = "Lỗi"
-                    else:
-                        short_status = "Đã gửi"
+            progress_bar = st.progress(0.0)
+            status_label = st.empty()
+            status_label.info(f"🚀 Bắt đầu gửi {len(recipients_list)} thư...")
+            live_log = st.empty()
+            logs_accum = []
 
-                    status_label.write(f"Tiến độ: **{cur}/{tot}** | {target}: {short_status}")
-                    logs_accum.append(f"[{time.strftime('%H:%M:%S')}] {target}: {short_status}")
-                    live_log.text_area("Nhật ký gửi:", value="\n".join(logs_accum[-8:]), height=140)
+            def progress_callback(cur, tot, target, status_str):
+                if tot > 0:
+                    progress_bar.progress(cur / tot)
 
-                def stop_check_callback():
-                    return st.session_state.get("stop_sending_flag", False)
-
-                manager = CampaignManager(sender)
-                campaign_prefix = type_cfg["campaign_prefix"]
-                if campaign_prefix.endswith("-"):
-                    campaign_name = f"{campaign_prefix} {time.strftime('%d/%m/%Y %H:%M')}"
+                if "Thành công" in status_str:
+                    short_status = "Đã gửi"
+                elif "Bỏ qua" in status_str:
+                    short_status = "Bỏ qua"
+                elif "Thất bại" in status_str or "Lỗi" in status_str:
+                    short_status = "Lỗi"
                 else:
-                    campaign_name = f"{campaign_prefix} ({time.strftime('%d/%m/%Y %H:%M')})"
+                    short_status = "Đã gửi"
 
-                try:
-                    res = manager.run_campaign(
-                        campaign_name=campaign_name,
-                        subject_template=email_subject,
-                        content_template="",
-                        recipients=recipients_list,
-                        email_col="email",
-                        name_col="name",
-                        is_html=True,
-                        attachments=attached_paths,
-                        is_test_mode=is_test_mode,
-                        delay_seconds=1.0,
-                        progress_callback=progress_callback,
-                        stop_check_callback=stop_check_callback,
-                        template_key=type_cfg["key"],
-                        intro_text=intro_text,
-                        additional_note=additional_note,
-                        message_body=email_body,
-                        sign_off=email_sign_off,
+                status_label.write(f"Tiến độ: **{cur}/{tot}** | {target}: {short_status}")
+                logs_accum.append(f"[{time.strftime('%H:%M:%S')}] {target}: {short_status}")
+                live_log.text_area("Nhật ký gửi:", value="\n".join(logs_accum[-8:]), height=140)
+
+            def stop_check_callback():
+                return st.session_state.get("stop_sending_flag", False)
+
+            manager = CampaignManager(sender)
+            campaign_prefix = type_cfg["campaign_prefix"]
+            if campaign_prefix.endswith("-"):
+                campaign_name = f"{campaign_prefix} {time.strftime('%d/%m/%Y %H:%M')}"
+            else:
+                campaign_name = f"{campaign_prefix} ({time.strftime('%d/%m/%Y %H:%M')})"
+
+            try:
+                res = manager.run_campaign(
+                    campaign_name=campaign_name,
+                    subject_template=email_subject,
+                    content_template="",
+                    recipients=recipients_list,
+                    email_col="email",
+                    name_col="name",
+                    is_html=True,
+                    attachments=attached_paths,
+                    is_test_mode=is_test_mode,
+                    delay_seconds=1.0,
+                    progress_callback=progress_callback,
+                    stop_check_callback=stop_check_callback,
+                    template_key=type_cfg["key"],
+                    intro_text=intro_text,
+                    additional_note=additional_note,
+                    message_body=email_body,
+                    sign_off=email_sign_off,
+                )
+
+                progress_bar.progress(1.0)
+
+                if res.get("early_stopped_msg"):
+                    st.warning(
+                        f"Đã dừng gửi do lỗi kết nối: {res.get('early_stopped_msg')}. "
+                        f"Đã gửi {res['success']}/{len(recipients_list)} thư thành công."
                     )
+                else:
+                    st.success(f"Đã gửi {res['success']}/{len(recipients_list)} thư thành công.")
 
-                    progress_bar.progress(1.0)
+                # Làm sạch dữ liệu form sau khi gửi xong
+                reset_pipeline_data(storage_prefix)
+                time.sleep(2)
+                st.rerun()
 
-                    if res.get("early_stopped_msg"):
-                        st.warning(
-                            f"Đã dừng gửi do lỗi kết nối: {res.get('early_stopped_msg')}. "
-                            f"Đã gửi {res['success']}/{len(recipients_list)} thư thành công."
-                        )
-                    else:
-                        st.success(f"Đã gửi {res['success']}/{len(recipients_list)} thư thành công.")
-
-                    # Làm sạch dữ liệu form sau khi gửi xong
-                    reset_pipeline_data(storage_prefix)
-                    time.sleep(2)
-                    st.rerun()
-
-                except Exception as exc:
-                    st.error(f"Lỗi: {exc}")
-                finally:
-                    st.session_state["is_sending_active"] = False
+            except Exception as exc:
+                st.error(f"Lỗi: {exc}")
+            finally:
+                st.session_state["is_sending_active"] = False
 
 
 # =============================================================================

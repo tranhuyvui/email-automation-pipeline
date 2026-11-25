@@ -141,7 +141,7 @@ def record_email_log(
     Nếu chưa, thêm mới bản ghi.
     """
     clean_email = recipient_email.strip().lower()
-    sent_at = now_local().strftime("%Y-%m-%d %H:%M:%S") if status == "success" else None
+    sent_at = now_local().strftime("%Y-%m-%d %H:%M:%S") if status in ("success", "failed") else None
 
     with get_db_connection() as conn:
         cursor = conn.cursor()

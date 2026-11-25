@@ -5,6 +5,7 @@ Trang chủ: Bảng điều khiển và Thống kê tổng quan
 
 import streamlit as st
 import pandas as pd
+import altair as alt
 from config.settings import get_smtp_config
 from database.db import init_db
 from database.models import get_dashboard_summary, get_all_campaigns
@@ -59,9 +60,27 @@ if summary["total_campaigns"] > 0:
             "Trạng thái": ["Thành công", "Thất bại", "Bỏ qua"],
             "Số lượng": [summary["success_count"], summary["failed_count"], summary["skipped_count"]],
         })
-        c_data = c_data[c_data["Số lượng"] > 0]
-        if not c_data.empty:
-            st.bar_chart(c_data.set_index("Trạng thái"))
+        color_scale = alt.Scale(
+            domain=["Thành công", "Thất bại", "Bỏ qua"],
+            range=["#22c55e", "#ef4444", "#94a3b8"],
+        )
+        base = alt.Chart(c_data).encode(
+            x=alt.X(
+                "Trạng thái:N",
+                sort=["Thành công", "Thất bại", "Bỏ qua"],
+                axis=alt.Axis(labelAngle=0, title=None),
+            ),
+            y=alt.Y("Số lượng:Q", axis=alt.Axis(title="Số email", tickMinStep=1)),
+        )
+        bars = base.mark_bar(size=48, cornerRadiusTopLeft=6, cornerRadiusTopRight=6).encode(
+            color=alt.Color("Trạng thái:N", scale=color_scale, legend=None),
+            tooltip=["Trạng thái", "Số lượng"],
+        )
+        labels = base.mark_text(dy=-8, fontWeight="bold").encode(
+            text="Số lượng:Q",
+        )
+        chart = (bars + labels).properties(height=280)
+        st.altair_chart(chart, use_container_width=True)
 
     with col_c2:
         st.subheader("Tỷ lệ thành công")

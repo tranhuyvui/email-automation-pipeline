@@ -91,8 +91,8 @@ email_automation_pipeline/
 │   ├── periodic_report.txt    # Báo cáo định kỳ (Text)
 │   ├── payment_reminder.html  # Nhắc nợ / học phí (HTML)
 │   ├── payment_reminder.txt   # Nhắc nợ / học phí (Text)
-│   ├── birthday_wishes.html   # Chúc mừng sinh nhật (HTML)
-│   ├── birthday_wishes.txt    # Chúc mừng sinh nhật (Text)
+│   ├── birthday.html          # Chúc mừng sinh nhật (HTML)
+│   ├── birthday.txt           # Chúc mừng sinh nhật (Text)
 │   ├── general_notice.html    # Thông báo chung tùy biến (HTML)
 │   └── general_notice.txt     # Thông báo chung tùy biến (Text)
 │

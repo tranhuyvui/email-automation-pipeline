@@ -349,6 +349,19 @@ class CampaignManager:
                 if consec_conn_errors >= _MAX_CONSEC_CONN_ERRORS:
                     was_stopped = True
                     early_stopped_msg = last_conn_error_msg
+                    # Ghi nhận các người còn lại là failed để người dùng có thể gửi lại từ Lịch sử gửi
+                    for rem_row in recipients[idx + 1:]:
+                        rem_email = str(rem_row.get(email_col, "")).strip().lower()
+                        rem_name = str(rem_row.get(name_col, "")).strip() if name_col else ""
+                        if rem_email:
+                            record_email_log(
+                                campaign_id,
+                                rem_email,
+                                rem_name,
+                                "failed",
+                                f"Chưa gửi do dừng sớm: {last_conn_error_msg}",
+                            )
+                            failed_count += 1
                     break
 
                 # 8. Nghỉ giữa các lần gửi để tránh Gmail throttling (chỉ nghỉ nếu không phải người cuối)

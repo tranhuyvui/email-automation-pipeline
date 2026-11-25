@@ -361,9 +361,10 @@ class TestEmailAutomationPipeline(unittest.TestCase):
                     delay_seconds=0,
                 )
 
-        # Dừng sau 3 người thất bại (mỗi người đã thử retry đầy đủ)
+        # Ngắt sớm sau 3 người lỗi liên tiếp (3 x (1 lần đầu + 3 retry) = 12 lần gọi), 7 người còn lại được ghi failed để gửi lại
         self.assertEqual(res["status"], "stopped")
-        self.assertEqual(res["failed"], 3)
+        self.assertEqual(mock_sender.send_single_email.call_count, 12)
+        self.assertEqual(res["failed"], 10)
         self.assertIsNotNone(res["early_stopped_msg"])
 
     # =========================================================================
