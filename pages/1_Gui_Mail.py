@@ -772,7 +772,7 @@ def render_send_section(
                 st.info("📌 **Tần suất gửi:** Chỉ gửi một lần vào thời điểm chỉ định.")
 
             now_dt = now_local()
-            default_dt = now_dt + timedelta(hours=1)
+            default_dt = (now_dt + timedelta(minutes=2)).replace(second=0, microsecond=0)
 
             if schedule_freq == "Hàng ngày (tự động quét)":
                 from datetime import time as dt_time
@@ -800,11 +800,18 @@ def render_send_section(
                 frequency_val = "daily"
                 repeat_day_val = None
             elif schedule_freq == "Chỉ gửi một lần":
+                sch_date_key = f"{storage_prefix}_sch_date"
+                sch_time_key = f"{storage_prefix}_sch_time"
+                if sch_date_key not in st.session_state:
+                    st.session_state[sch_date_key] = default_dt.date()
+                if sch_time_key not in st.session_state:
+                    st.session_state[sch_time_key] = default_dt.time()
+
                 col_d, col_t = st.columns(2)
                 with col_d:
-                    sch_date = st.date_input("Ngày gửi:", value=default_dt.date(), min_value=now_dt.date())
+                    sch_date = st.date_input("Ngày gửi:", min_value=now_dt.date(), key=sch_date_key)
                 with col_t:
-                    sch_time = st.time_input("Giờ gửi:", value=default_dt.time())
+                    sch_time = st.time_input("Giờ gửi:", step=timedelta(minutes=1), key=sch_time_key)
 
                 target_dt = datetime.combine(sch_date, sch_time)
                 if target_dt <= now_dt:
